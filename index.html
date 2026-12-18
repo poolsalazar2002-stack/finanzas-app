@@ -132,8 +132,8 @@ function form(){const f=S.f,cs=catsFor(f.tipo),subs=(S.cfg.cats[f.cat]||[]).map(
 const closeF=()=>{$('#sheet').style.display='none'};
 async function save(){const f=S.f;f.imp=parseFloat(String(f.imp).replace(',','.'));if(!(f.imp>0))return toast('Ingresa un importe mayor a 0');
  if(f.tipo=='Gasto'&&!f.cat)return toast('Elige una categoría');if(!f.fecha)return toast('Elige la fecha');if(f.tipo=='Transferencia'||f.tipo=='Pago de tarjeta')f.cat=f.tipo;
- const nw=!f.id;if(nw)f.id=uid();const b=$('#sv');b.disabled=true;b.textContent='Guardando…';const r=await api(nw?'add':'update',{mov:f});
- if(!r.ok){b.disabled=false;b.textContent='Guardar';if(nw)f.id='';return toast('No se pudo guardar: '+(r.error||'error'))}
+ const nw=!S.isEdit;if(!f.id)f.id=uid();const b=$('#sv');b.disabled=true;b.textContent='Guardando…';const r=await api(nw?'add':'update',{mov:f});
+ if(!r.ok){b.disabled=false;b.textContent='Guardar';return toast('No se pudo guardar: '+(r.error||'error'))}
  const i=S.movs.findIndex(x=>x.id==f.id);if(i<0)S.movs.push({...f});else S.movs[i]={...f};L.lm=f.medio;L.lc=f.cuenta;S.ym=f.fecha.slice(0,7);closeF();render();toast('Guardado')}
 async function del(){if(!confirm('¿Eliminar este movimiento?'))return;const r=await api('delete',{id:S.f.id});if(!r.ok)return toast('No se pudo eliminar: '+r.error);S.movs=S.movs.filter(x=>x.id!=S.f.id);closeF();render();toast('Eliminado')}
 const catsTxt=c=>Object.entries(c).map(([k,v])=>k+': '+v.map(x=>x[0]+(x[1]?'='+x[1]+'/'+x[2]:'')).join(', ')).join('\n');
